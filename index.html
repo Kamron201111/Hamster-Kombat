@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hamster Klik O'yin (Web)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    :root {
+      --bg: #050816;
+      --card: #0f172a;
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.15);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1d2538 0, var(--bg) 55%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(145deg, #020617 0%, var(--card) 30%, #020617 100%);
+      border-radius: 24px;
+      box-shadow:
+        0 20px 40px rgba(15, 23, 42, 0.9),
+        0 0 40px rgba(249, 115, 22, 0.15);
+      padding: 20px 18px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(249, 115, 22, 0.22) 0, transparent 56%),
+        radial-gradient(circle at 100% 0%, rgba(56, 189, 248, 0.16) 0, transparent 50%);
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .card-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .hamster {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, #fde68a 0, #f97316 55%, #7c2d12 100%);
+      border: 2px solid rgba(248, 250, 252, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 0 0 4px rgba(248, 250, 252, 0.03),
+        0 0 25px rgba(249, 115, 22, 0.7);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hamster-face {
+      font-size: 26px;
+      transform: translateY(2px);
+    }
+
+    .title-wrap {
+      flex: 1;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .subtitle {
+      margin-top: 2px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0 10px;
+    }
+
+    .stat {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 9px 10px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .stat-extra {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .energy-bar-wrap {
+      margin: 10px 0 16px;
+    }
+
+    .energy-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12px;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    .energy-top strong {
+      color: #facc15;
+      font-weight: 600;
+    }
+
+    .energy-bar {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95);
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+
+    .energy-bar-fill {
+      position: absolute;
+      inset: 0;
+      width: 40%;
+      background: linear-gradient(90deg, #22c55e, #facc15, #f97316);
+      transition: width 0.25s ease-out;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.8);
+    }
+
+    .energy-bar-glow {
+      position: absolute;
+      inset: -20px;
+      background: radial-gradient(circle at 0 50%, rgba(250, 204, 21, 0.25) 0, transparent 60%);
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .tap-section {
+      margin: 12px 0 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tap-btn {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      padding: 18px 32px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: radial-gradient(circle at 30% 0%, #fed7aa 0, #f97316 50%, #7c2d12 100%);
+      color: #0b1120;
+      box-shadow:
+        0 15px 35px rgba(248, 250, 252, 0.25),
+        0 0 45px rgba(249, 115, 22, 0.95);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+      transform: translateY(0);
+      transition:
+        transform 0.07s ease-out,
+        box-shadow 0.1s ease-out,
+        filter 0.08s ease-out,
+        opacity 0.2s ease-out;
+    }
+
+    .tap-btn:active {
+      transform: translateY(3px) scale(0.97);
+      box-shadow:
+        0 7px 16px rgba(15, 23, 42, 0.75),
+        0 0 15px rgba(249, 115, 22, 0.75);
+      filter: brightness(0.95);
+    }
+
+    .tap-btn.disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      filter: grayscale(0.3);
+      box-shadow: 0 6px 12px rgba(15, 23, 42, 0.8);
+    }
+
+    .tap-btn span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .tap-btn-glow {
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(248, 250, 252, 0.5) 0, transparent 45%),
+        radial-gradient(circle at 80% 100%, rgba(248, 250, 252, 0.2) 0, transparent 60%);
+      mix-blend-mode: screen;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .tap-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .tap-note strong {
+      color: var(--success);
+      font-weight: 500;
+    }
+
+    .bottom {
+      margin-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.35);
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .bottom a {
+      color: #38bdf8;
+      text-decoration: none;
+    }
+
+    .bottom a:hover {
+      text-decoration: underline;
+    }
+
+    .chip {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+    }
+
+    .chip strong {
+      color: var(--accent);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(100%);
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      box-shadow: 0 14px 35px rgba(15, 23, 42, 0.9);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      transition:
+        opacity 0.25s ease-out,
+        transform 0.25s ease-out;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-icon {
+      font-size: 14px;
+    }
+
+    .float-coin {
+      position: fixed;
+      font-size: 16px;
+      font-weight: 700;
+      pointer-events: none;
+      z-index: 40;
+      transform: translate(-50%, -50%);
+      animation: floatUp 0.7s ease-out forwards;
+      text-shadow: 0 0 12px rgba(250, 204, 21, 0.9);
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -10%) scale(0.7);
+      }
+      25% {
+        opacity: 1;
+        transform: translate(-50%, -30%) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -90%) scale(1.15);
+      }
+    }
+
+    @media (max-width: 400px) {
+      .tap-btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .card {
+        padding-inline: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="card-inner">
+      <div class="header">
+        <div class="hamster">
+          <div class="hamster-face">🐹</div>
+        </div>
+        <div class="title-wrap">
+          <div class="title">
+            Hamster Klik
+            <span class="tag">WEB MINI O'YIN</span>
+          </div>
+          <div class="subtitle">
+            Bos → tanga yig‘ → energiya tiklansin. Hammasi brauzerda saqlanadi.
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Tangalar</div>
+          <div class="stat-value">
+            <span id="coins">0</span>
+            <span>💰</span>
+          </div>
+          <div class="stat-extra" id="levelText">1-daraja</div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-label">Energiya</div>
+          <div class="stat-value">
+            <span id="energyText">0 / 100</span>
+          </div>
+          <div class="stat-extra">har 15s +1 ⚡</div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-label">Bosish</div>
+          <div class="stat-value">
+            <span id="perTap">+1</span>
+            <span>/ tap</span>
+          </div>
+          <div class="stat-extra" id="refInfo">Local saqlash 📱</div>
+        </div>
+      </div>
+
+      <div class="energy-bar-wrap">
+        <div class="energy-top">
+          <span>⚡ Energiya paneli</span>
+          <span><strong id="energyPercent">0%</strong></span>
+        </div>
+        <div class="energy-bar">
+          <div class="energy-bar-fill" id="energyBar"></div>
+          <div class="energy-bar-glow"></div>
+        </div>
+      </div>
+
+      <div class="tap-section">
+        <button id="tapBtn" class="tap-btn">
+          <span>🔥 BOS!</span>
+          <span>+<span id="tapGain">1</span> 💰</span>
+          <div class="tap-btn-glow"></div>
+        </button>
+        <div class="tap-note">
+          ⚡ Energiya tugasa, biroz kuting – u <strong>avtomatik tiklanadi</strong>.
+        </div>
+      </div>
+
+      <div class="bottom">
+        <div class="chip">
+          ID: <span id="playerId">-</span>
+        </div>
+        <div class="chip">
+          Invite link: <span id="inviteLink" style="color:#38bdf8;cursor:pointer;">tayyorlanmoqda…</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">
+    <span class="toast-icon">⚡</span>
+    <span id="toastText">Energiya tugadi</span>
+  </div>
+
+  <script>
+    // ======== SOZLAMALAR (xohlasang o'zgartir) ========
+    const MAX_ENERGY = 100;
+    const ENERGY_REGEN_SECONDS = 15; // har 15 soniyada +1 ⚡
+    const COINS_PER_TAP_BASE = 1;
+
+    const STORAGE_KEY = "hamster_click_state_v1";
+
+    const tapBtn = document.getElementById("tapBtn");
+    const coinsEl = document.getElementById("coins");
+    const energyTextEl = document.getElementById("energyText");
+    const energyPercentEl = document.getElementById("energyPercent");
+    const energyBarEl = document.getElementById("energyBar");
+    const levelTextEl = document.getElementById("levelText");
+    const perTapEl = document.getElementById("perTap");
+    const tapGainEl = document.getElementById("tapGain");
+    const playerIdEl = document.getElementById("playerId");
+    const inviteLinkEl = document.getElementById("inviteLink");
+    const refInfoEl = document.getElementById("refInfo");
+    const toastEl = document.getElementById("toast");
+    const toastTextEl = document.getElementById("toastText");
+
+    let state = null;
+
+    function getRandomPlayerId() {
+      // Shunchaki local player ID (backend yo'q)
+      return "P" + Math.floor(Math.random() * 9_000_000 + 1_000_000);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const url = new URL(window.location.href);
+          const ref = url.searchParams.get("ref") || null;
+
+          state = {
+            playerId: getRandomPlayerId(),
+            coins: 0,
+            energy: MAX_ENERGY,
+            maxEnergy: MAX_ENERGY,
+            lastEnergyUpdate: Date.now(),
+            createdAt: Date.now(),
+            referredBy: ref,
+          };
+
+          if (ref) {
+            state.coins += 50; // yangi userga bonus
+          }
+
+          saveState();
+        } else {
+          state = JSON.parse(raw);
+        }
+      } catch (e) {
+        console.error("State o'qishda xatolik:", e);
+        state = {
+          playerId: getRandomPlayerId(),
+          coins: 0,
+          energy: MAX_ENERGY,
+          maxEnergy: MAX_ENERGY,
+          lastEnergyUpdate: Date.now(),
+          createdAt: Date.now(),
+          referredBy: null,
+        };
+        saveState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function regenerateEnergy() {
+      const now = Date.now();
+      const diffSec = Math.floor((now - state.lastEnergyUpdate) / 1000);
+      if (diffSec <= 0) return;
+
+      const regenPoints = Math.floor(diffSec / ENERGY_REGEN_SECONDS);
+      if (regenPoints <= 0) return;
+
+      if (state.energy < state.maxEnergy) {
+        state.energy = Math.min(
+          state.maxEnergy,
+          state.energy + regenPoints
+        );
+        state.lastEnergyUpdate += regenPoints * ENERGY_REGEN_SECONDS * 1000;
+        saveState();
+      } else {
+        state.lastEnergyUpdate = now;
+        saveState();
+      }
+    }
+
+    function getLevel() {
+      // Juda oddiy formula: har 200 tanga = +1 level
+      return Math.max(1, Math.floor(state.coins / 200) + 1);
+    }
+
+    function getCoinsPerTap() {
+      // Kelajakda upgrade qilsang shu yerda o'zgartirasan
+      const level = getLevel();
+      return COINS_PER_TAP_BASE + Math.floor((level - 1) / 3);
+    }
+
+    function updateUI() {
+      coinsEl.textContent = state.coins.toLocaleString("uz-UZ");
+      energyTextEl.textContent = `${state.energy} / ${state.maxEnergy}`;
+
+      const percent = Math.round(
+        (state.energy / state.maxEnergy) * 100
+      );
+      energyPercentEl.textContent = `${percent}%`;
+      energyBarEl.style.width = `${percent}%`;
+
+      const level = getLevel();
+      levelTextEl.textContent = `${level}-daraja`;
+      const perTap = getCoinsPerTap();
+      perTapEl.textContent = `+${perTap}`;
+      tapGainEl.textContent = perTap;
+
+      if (state.energy <= 0) {
+        tapBtn.classList.add("disabled");
+      } else {
+        tapBtn.classList.remove("disabled");
+      }
+
+      playerIdEl.textContent = state.playerId;
+
+      // Invite link (GitHub Pages URL'ingni o'zinga moslab qo'yasan)
+      const baseUrl = window.location.origin + window.location.pathname;
+      const link = `${baseUrl}?ref=${encodeURIComponent(state.playerId)}`;
+      inviteLinkEl.textContent = "nusxa olish uchun bos";
+      inviteLinkEl.dataset.link = link;
+
+      if (state.referredBy) {
+        refInfoEl.textContent = `Referral: ${state.referredBy}`;
+      } else {
+        refInfoEl.textContent = "Referral: yo‘q";
+      }
+    }
+
+    function showToast(message, icon = "⚡") {
+      toastTextEl.textContent = message;
+      toastEl.querySelector(".toast-icon").textContent = icon;
+      toastEl.classList.add("visible");
+      setTimeout(() => {
+        toastEl.classList.remove("visible");
+      }, 1500);
+    }
+
+    function spawnFloatCoin(x, y, text = "+1") {
+      const el = document.createElement("div");
+      el.className = "float-coin";
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.textContent = text;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 700);
+    }
+
+    function handleTap(event) {
+      if (state.energy <= 0) {
+        showToast("Energiya tugagan, biroz kuting ⚡", "⏳");
+        return;
+      }
+
+      const perTap = getCoinsPerTap();
+      state.coins += perTap;
+      state.energy = Math.max(0, state.energy - 1);
+      saveState();
+      updateUI();
+
+      const rect = tapBtn.getBoundingClientRect();
+      const x = event.clientX || rect.left + rect.width / 2;
+      const y = event.clientY || rect.top + rect.height / 2;
+      spawnFloatCoin(x, y, `+${perTap}`);
+
+      tapBtn.style.transform = "translateY(3px) scale(0.97)";
+      setTimeout(() => {
+        tapBtn.style.transform = "translateY(0) scale(1)";
+      }, 90);
+    }
+
+    function setupInviteCopy() {
+      inviteLinkEl.addEventListener("click", () => {
+        const link = inviteLinkEl.dataset.link;
+        if (!link) return;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(link).then(
+            () => {
+              showToast("Referral ssilka nusxalandi 💾", "🔗");
+            },
+            () => {
+              showToast("Nusxa olishda xato", "⚠️");
+            }
+          );
+        } else {
+          const tmp = document.createElement("input");
+          tmp.value = link;
+          document.body.appendChild(tmp);
+          tmp.select();
+          try {
+            document.execCommand("copy");
+            showToast("Referral ssilka nusxalandi 💾", "🔗");
+          } catch (e) {
+            showToast("Nusxa olishda xato", "⚠️");
+          }
+          document.body.removeChild(tmp);
+        }
+      });
+    }
+
+    function main() {
+      loadState();
+      regenerateEnergy();
+      updateUI();
+
+      tapBtn.addEventListener("click", (e) => {
+        if (!tapBtn.classList.contains("disabled")) {
+          handleTap(e);
+        } else {
+          showToast("⚡ Avval energiya to‘lishini kuting", "⏳");
+        }
+      });
+
+      setInterval(() => {
+        regenerateEnergy();
+        updateUI();
+      }, 1000);
+
+      setupInviteCopy();
+    }
+
+    document.addEventListener("DOMContentLoaded", main);
+  </script>
+</body>
+  </html>
